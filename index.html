@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analisis Penjualan Big Mart</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2 class="loading-text">Memuat Dashboard</h2>
+            <p class="loading-subtext">Sedang memproses data penjualan...</p>
+            <div class="loading-progress">
+                <div class="loading-progress-bar" id="loadingProgress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div id="heroSection" class="hero-section" style="display: none;">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="hero-badge">📊 Analytics Dashboard</div>
+            <h1 class="hero-title">Dashboard Analisis Penjualan<br/><span class="hero-highlight">Big Mart</span></h1>
+            <p class="hero-description">Analisis mendalam faktor-faktor yang memengaruhi penjualan berdasarkan atribut produk dan outlet menggunakan teknologi Big Data PySpark</p>
+            <button id="startExploring" class="hero-button">
+                <span>Mulai Eksplorasi Data</span>
+                <svg class="hero-button-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                </svg>
+            </button>
+            <div class="hero-stats">
+                <div class="hero-stat-item">
+                    <div class="hero-stat-value" id="previewTransaksi">-</div>
+                    <div class="hero-stat-label">Total Transaksi</div>
+                </div>
+                <div class="hero-stat-item">
+                    <div class="hero-stat-value" id="previewOutlet">-</div>
+                    <div class="hero-stat-label">Outlet Aktif</div>
+                </div>
+                <div class="hero-stat-item">
+                    <div class="hero-stat-value" id="previewRevenue">-</div>
+                    <div class="hero-stat-label">Total Revenue</div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-scroll-indicator">
+            <span>Scroll untuk melihat lebih lanjut</span>
+            <svg class="hero-scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Content -->
+    <div id="mainContent" class="container" style="display: none;">
+        <!-- Navigation Bar -->
+        <nav class="dashboard-nav">
+            <div class="nav-brand">
+                <span class="nav-logo">📊</span>
+                <span class="nav-title">Big Mart Analytics</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#overview" class="nav-item active">Overview</a>
+                <a href="#charts" class="nav-item">Visualisasi</a>
+                <a href="#insights" class="nav-item">Insights</a>
+                <button id="refreshData" class="nav-refresh">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                </button>
+            </div>
+        </nav>
+
+        <!-- KPI Cards -->
+        <section id="overview" class="kpi-section">
+            <div class="kpi-card">
+                <div class="kpi-icon">📊</div>
+                <div class="kpi-content">
+                    <h3 class="kpi-value" id="totalTransaksi">-</h3>
+                    <p class="kpi-label">Total Transaksi</p>
+                    <div class="kpi-trend positive">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                        <span>High Volume</span>
+                    </div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon kpi-icon-outlet">🏪</div>
+                <div class="kpi-content">
+                    <h3 class="kpi-value" id="totalOutlet">-</h3>
+                    <p class="kpi-label">Jumlah Outlet</p>
+                    <div class="kpi-trend neutral">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        <span>Active Stores</span>
+                    </div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon kpi-icon-revenue">💰</div>
+                <div class="kpi-content">
+                    <h3 class="kpi-value" id="totalPenjualan">-</h3>
+                    <p class="kpi-label">Total Penjualan</p>
+                    <div class="kpi-trend positive">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>Revenue Growth</span>
+                    </div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon kpi-icon-average">📈</div>
+                <div class="kpi-content">
+                    <h3 class="kpi-value" id="avgPenjualan">-</h3>
+                    <p class="kpi-label">Rata-rata Penjualan</p>
+                    <div class="kpi-trend positive">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        <span>Per Transaction</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Insights Banner -->
+        <div class="quick-insight-banner">
+            <div class="quick-insight-icon">💡</div>
+            <div class="quick-insight-content">
+                <h3>Key Finding</h3>
+                <p>Outlet <strong>OUT027</strong> mendominasi dengan total penjualan <strong>3.45 juta</strong>, menunjukkan potensi replikasi strategi ke outlet lain.</p>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <section id="charts" class="charts-section">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2>Top 10 Outlet Berdasarkan Total Penjualan</h2>
+                    <span class="chart-badge">Performance Analysis</span>
+                </div>
+                <canvas id="top10OutletChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2>Rata-rata Penjualan Berdasarkan Kategori Harga (MRP)</h2>
+                    <span class="chart-badge">Price Strategy</span>
+                </div>
+                <canvas id="mrpBucketChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Outlet Factors Chart -->
+        <section class="charts-section full-width">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2>Performa Outlet Berdasarkan Lokasi dan Ukuran</h2>
+                    <span class="chart-badge">Location Intelligence</span>
+                </div>
+                <canvas id="outletFactorsChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Tables Section -->
+        <section class="tables-section">
+            <div class="table-container">
+                <div class="table-header">
+                    <div>
+                        <h2>Detail Top 10 Outlet</h2>
+                        <p class="table-subtitle">Performa outlet dengan penjualan tertinggi</p>
+                    </div>
+                    <input type="text" id="searchOutlet" class="search-box" placeholder="🔍 Cari outlet...">
+                </div>
+                <div class="table-wrapper">
+                    <table id="outletTable">
+                        <thead>
+                            <tr>
+                                <th>Outlet ID</th>
+                                <th>Total Penjualan</th>
+                                <th>Rata-rata Penjualan</th>
+                                <th>Total Transaksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="outletTableBody">
+                            <!-- Data akan dimuat via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <div>
+                        <h2>Faktor Outlet (Lokasi, Ukuran & Tipe)</h2>
+                        <p class="table-subtitle">Analisis performa berdasarkan karakteristik outlet</p>
+                    </div>
+                    <input type="text" id="searchFactors" class="search-box" placeholder="🔍 Cari faktor...">
+                </div>
+                <div class="table-wrapper">
+                    <table id="factorsTable">
+                        <thead>
+                            <tr>
+                                <th>Lokasi</th>
+                                <th>Ukuran</th>
+                                <th>Tipe</th>
+                                <th>Avg Sales</th>
+                                <th>Total Sales</th>
+                            </tr>
+                        </thead>
+                        <tbody id="factorsTableBody">
+                            <!-- Data akan dimuat via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Insights & Recommendations -->
+        <section id="insights" class="insights-section">
+            <div class="insights-header">
+                <h2>Insight & Rekomendasi Strategis</h2>
+                <p class="insights-subtitle">Temuan penting dan actionable recommendations untuk meningkatkan performa penjualan</p>
+            </div>
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <div class="insight-icon">📍</div>
+                    <h3>Lokasi & Tipe Outlet</h3>
+                    <p>Outlet dengan tipe <strong>Supermarket Type3</strong> di lokasi <strong>Tier 3</strong> menunjukkan performa terbaik dengan rata-rata penjualan mencapai 3.694 per transaksi. Hal ini menandakan bahwa supermarket besar di area tier 3 memiliki daya tarik tinggi, kemungkinan karena kompetisi lebih rendah dibanding tier 1.</p>
+                    <p class="recommendation">💡 <em>Rekomendasi:</em> Prioritaskan pembukaan atau ekspansi outlet tipe Supermarket Type3 di lokasi Tier 3 untuk memaksimalkan revenue.</p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">💵</div>
+                    <h3>Strategi Harga Produk</h3>
+                    <p>Produk dengan harga <strong>mahal</strong> menghasilkan rata-rata penjualan tertinggi (2.974), bahkan hampir 2x lipat dari produk harga sedang. Ini menunjukkan customer willing to pay premium price untuk produk berkualitas.</p>
+                    <p class="recommendation">💡 <em>Rekomendasi:</em> Tingkatkan stok dan promosi untuk produk kategori harga tinggi, terutama di outlet-outlet top performer. Pertimbangkan bundling produk premium dengan margin lebih baik.</p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">📏</div>
+                    <h3>Ukuran Outlet</h3>
+                    <p>Outlet berukuran <strong>Medium</strong> cenderung perform lebih konsisten dibanding Small atau High. Outlet Medium di Tier 3 bahkan mencatatkan penjualan tertinggi. Ukuran medium sepertinya menjadi sweet spot antara biaya operasional dan kapasitas penjualan.</p>
+                    <p class="recommendation">💡 <em>Rekomendasi:</em> Fokuskan investasi pada outlet ukuran Medium. Untuk outlet Small yang underperform, evaluasi kemungkinan upgrade ke Medium jika lokasi strategis.</p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">🏪</div>
+                    <h3>Gap Performa Grocery Store</h3>
+                    <p>Terdapat gap signifikan antara Supermarket (avg ~2.000-3.600) dengan Grocery Store (avg ~340). Grocery Store cenderung berada di tier 1 dan 3 dengan transaksi lebih rendah, menandakan posisi market yang berbeda.</p>
+                    <p class="recommendation">💡 <em>Rekomendasi:</em> Untuk Grocery Store, fokus pada efisiensi operasional dan produk fast-moving dengan margin tinggi. Pertimbangkan konversi beberapa Grocery Store di lokasi strategis menjadi format Supermarket kecil.</p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">🎯</div>
+                    <h3>Fokus pada Top Performer</h3>
+                    <p>Outlet <strong>OUT027</strong> mendominasi dengan total penjualan 3.45 juta, jauh di atas outlet lainnya. 8 outlet teratas berkontribusi sangat besar pada total revenue, sementara 2 outlet terbawah memiliki performa jauh berbeda.</p>
+                    <p class="recommendation">💡 <em>Rekomendasi:</em> Analisis lebih dalam praktik terbaik dari OUT027 (lokasi, display, promosi, staff) dan replikasi ke outlet lain. Alokasikan lebih banyak resource marketing dan inventory ke top 10 outlet.</p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">🔄</div>
+                    <h3>Diversifikasi Kategori Harga</h3>
+                    <p>Meskipun produk mahal memberikan avg sales tertinggi, jumlah transaksi produk mahal (4.404) lebih besar dari sedang (2.778) dan murah (1.341). Ini menunjukkan market lebih condong ke premium segment.</p>
+                    <p class="recommendation">💡 <em>Rekomendasi:</em> Pertahankan diversifikasi harga namun prioritaskan peningkatan availabilitas produk premium. Untuk produk murah, optimalkan turnover dengan fokus pada volume untuk menarik segmen berbeda.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Big Mart Analytics</h4>
+                    <p>Dashboard analisis penjualan berbasis Big Data</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Technology Stack</h4>
+                    <p>PySpark • Chart.js • Modern CSS</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Data Period</h4>
+                    <p>Dataset komprehensif multi-outlet</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; Big Mart Sales Analytics Dashboard. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ============================================
+        // KONFIGURASI FILE DATA
+        // ============================================
+        const DATA_FILES = {
+            top10Outlet: 'top10_outlet.csv',
+            mrpBucket: 'mrp_bucket.csv',
+            outletFactors: 'top10_outlet_factors.csv'
+        };
+
+        // ============================================
+        // LOADING & INITIALIZATION
+        // ============================================
+        let allData = {
+            outlets: [],
+            mrp: [],
+            factors: []
+        };
+
+        let loadingProgress = 0;
+
+        function updateLoadingProgress(progress) {
+            loadingProgress = progress;
+            document.getElementById('loadingProgress').style.width = progress + '%';
+        }
+
+        async function loadAllData() {
+            try {
+                updateLoadingProgress(10);
+                
+                // Load Top 10 Outlet
+                const outletResponse = await fetch(DATA_FILES.top10Outlet);
+                const outletText = await outletResponse.text();
+                allData.outlets = parseCSV(outletText);
+                updateLoadingProgress(40);
+
+                // Load MRP Bucket
+                const mrpResponse = await fetch(DATA_FILES.mrpBucket);
+                const mrpText = await mrpResponse.text();
+                allData.mrp = parseCSV(mrpText);
+                updateLoadingProgress(70);
+
+                // Load Outlet Factors
+                const factorsResponse = await fetch(DATA_FILES.outletFactors);
+                const factorsText = await factorsResponse.text();
+                allData.factors = parseCSV(factorsText);
+                updateLoadingProgress(90);
+
+                // Initialize dashboard
+                await new Promise(resolve => setTimeout(resolve, 500));
+                updateLoadingProgress(100);
+                
+                showHeroSection();
+            } catch (error) {
+                console.error('Error loading data:', error);
+                alert('Gagal memuat data. Pastikan file CSV berada di folder yang sama dengan index.html');
+            }
+        }
+
+        function showHeroSection() {
+            // Hide loading screen
+            document.getElementById('loadingScreen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.display = 'none';
+                
+                // Show hero section
+                const heroSection = document.getElementById('heroSection');
+                heroSection.style.display = 'flex';
+                setTimeout(() => {
+                    heroSection.classList.add('active');
+                }, 100);
+
+                // Update hero stats
+                updateHeroStats();
+            }, 500);
+        }
+
+        function updateHeroStats() {
+            const totalTransaksi = allData.outlets.reduce((sum, outlet) => 
+                sum + parseFloat(outlet.Total_Transaksi || 0), 0);
+            const totalOutlet = allData.outlets.length;
+            const totalPenjualan = allData.outlets.reduce((sum, outlet) => 
+                sum + parseFloat(outlet.Total_Sales || 0), 0);
+
+            document.getElementById('previewTransaksi').textContent = formatNumber(totalTransaksi);
+            document.getElementById('previewOutlet').textContent = totalOutlet;
+            document.getElementById('previewRevenue').textContent = formatCurrency(totalPenjualan);
+        }
+
+        // Start exploring button
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAllData();
+
+            document.getElementById('startExploring').addEventListener('click', () => {
+                const heroSection = document.getElementById('heroSection');
+                heroSection.style.opacity = '0';
+                
+                setTimeout(() => {
+                    heroSection.style.display = 'none';
+                    const mainContent = document.getElementById('mainContent');
+                    mainContent.style.display = 'block';
+                    
+                    setTimeout(() => {
+                        mainContent.style.opacity = '1';
+                        updateKPIs();
+                        createCharts();
+                        populateTables();
+                        setupSearch();
+                        setupNavigation();
+                    }, 100);
+                }, 500);
+            });
+        });
+
+        // ============================================
+        // HELPER FUNCTIONS
+        // ============================================
+        function formatNumber(num) {
+            return new Intl.NumberFormat('id-ID').format(Math.round(num));
+        }
+
+        function formatCurrency(num) {
+            return 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(num));
+        }
+
+        function parseCSV(text) {
+            const lines = text.trim().split('\n');
+            const headers = lines[0].split(',');
+            return lines.slice(1).map(line => {
+                const values = line.split(',');
+                const obj = {};
+                headers.forEach((header, i) => {
+                    obj[header.trim()] = values[i] ? values[i].trim() : '';
+                });
+                return obj;
+            });
+        }
+
+        // ============================================
+        // UPDATE KPIs
+        // ============================================
+        function updateKPIs() {
+            const totalTransaksi = allData.outlets.reduce((sum, outlet) => 
+                sum + parseFloat(outlet.Total_Transaksi || 0), 0);
+            const totalOutlet = allData.outlets.length;
+            const totalPenjualan = allData.outlets.reduce((sum, outlet) => 
+                sum + parseFloat(outlet.Total_Sales || 0), 0);
+            const avgPenjualan = totalPenjualan / totalTransaksi;
+
+            document.getElementById('totalTransaksi').textContent = formatNumber(totalTransaksi);
+            document.getElementById('totalOutlet').textContent = totalOutlet;
+            document.getElementById('totalPenjualan').textContent = formatCurrency(totalPenjualan);
+            document.getElementById('avgPenjualan').textContent = formatCurrency(avgPenjualan);
+        }
+
+        // ============================================
+        // CREATE CHARTS
+        // ============================================
+        function createCharts() {
+            createTop10OutletChart();
+            createMRPBucketChart();
+            createOutletFactorsChart();
+        }
+
+        function createTop10OutletChart() {
+            const ctx = document.getElementById('top10OutletChart').getContext('2d');
+            const labels = allData.outlets.map(o => o.Outlet_Identifier);
+            const data = allData.outlets.map(o => parseFloat(o.Total_Sales));
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total Penjualan (Rp)',
+                        data: data,
+                        backgroundColor: 'rgba(99, 102, 241, 0.8)',
+                        borderColor: 'rgba(99, 102, 241, 1)',
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            padding: 12,
+                            borderRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Total: Rp ' + formatNumber(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return 'Rp ' + (value / 1000000).toFixed(1) + 'jt';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createMRPBucketChart() {
+            const ctx = document.getElementById('mrpBucketChart').getContext('2d');
+            const labels = allData.mrp.map(m => m.MRP_Bucket);
+            const avgSales = allData.mrp.map(m => parseFloat(m.Avg_Sales));
+            const totalSales = allData.mrp.map(m => parseFloat(m.Total_Sales));
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Rata-rata Penjualan',
+                            data: avgSales,
+                            backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            borderWidth: 1,
+                            borderRadius: 8,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Total Penjualan',
+                            data: totalSales,
+                            backgroundColor: 'rgba(245, 158, 11, 0.8)',
+                            borderColor: 'rgba(245, 158, 11, 1)',
+                            borderWidth: 1,
+                            borderRadius: 8,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            padding: 12,
+                            borderRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.dataset.label || '';
+                                    return label + ': Rp ' + formatNumber(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return 'Rp ' + formatNumber(value);
+                                }
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            beginAtZero: true,
+                            grid: {
+                                drawOnChartArea: false
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return 'Rp ' + (value / 1000000).toFixed(1) + 'jt';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createOutletFactorsChart() {
+            const ctx = document.getElementById('outletFactorsChart').getContext('2d');
+            const labels = allData.factors.map(f => 
+                `${f.Outlet_Location_Type} - ${f.Outlet_Size} (${f.Outlet_Type})`
+            );
+            const avgSales = allData.factors.map(f => parseFloat(f.Avg_Sales));
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Rata-rata Penjualan',
+                        data: avgSales,
+                        backgroundColor: 'rgba(139, 92, 246, 0.8)',
+                        borderColor: 'rgba(139, 92, 246, 1)',
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            padding: 12,
+                            borderRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Avg Sales: Rp ' + formatNumber(context.parsed.x);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return 'Rp ' + formatNumber(value);
+                                }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ============================================
+        // POPULATE TABLES
+        // ============================================
+        function populateTables() {
+            populateOutletTable();
+            populateFactorsTable();
+        }
+
+        function populateOutletTable(filteredData = null) {
+            const tbody = document.getElementById('outletTableBody');
+            const data = filteredData || allData.outlets;
+            
+            tbody.innerHTML = '';
+            data.forEach(outlet => {
+                const row = `
+                    <tr>
+                        <td><strong>${outlet.Outlet_Identifier}</strong></td>
+                        <td>${formatCurrency(parseFloat(outlet.Total_Sales))}</td>
+                        <td>${formatCurrency(parseFloat(outlet.Avg_Sales))}</td>
+                        <td>${formatNumber(parseFloat(outlet.Total_Transaksi))}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function populateFactorsTable(filteredData = null) {
+            const tbody = document.getElementById('factorsTableBody');
+            const data = filteredData || allData.factors;
+            
+            tbody.innerHTML = '';
+            data.forEach(factor => {
+                const row = `
+                    <tr>
+                        <td>${factor.Outlet_Location_Type}</td>
+                        <td>${factor.Outlet_Size}</td>
+                        <td>${factor.Outlet_Type}</td>
+                        <td>${formatCurrency(parseFloat(factor.Avg_Sales))}</td>
+                        <td>${formatCurrency(parseFloat(factor.Total_Sales))}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // ============================================
+        // SEARCH FUNCTIONALITY
+        // ============================================
+        function setupSearch() {
+            document.getElementById('searchOutlet').addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const filtered = allData.outlets.filter(outlet => 
+                    outlet.Outlet_Identifier.toLowerCase().includes(searchTerm)
+                );
+                populateOutletTable(filtered);
+            });
+
+            document.getElementById('searchFactors').addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const filtered = allData.factors.filter(factor => 
+                    factor.Outlet_Location_Type.toLowerCase().includes(searchTerm) ||
+                    factor.Outlet_Size.toLowerCase().includes(searchTerm) ||
+                    factor.Outlet_Type.toLowerCase().includes(searchTerm)
+                );
+                populateFactorsTable(filtered);
+            });
+        }
+
+        // ============================================
+        // NAVIGATION
+        // ============================================
+        function setupNavigation() {
+            // Smooth scroll
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const target = document.querySelector(item.getAttribute('href'));
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    
+                    // Update active state
+                    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                });
+            });
+
+            // Refresh button
+            document.getElementById('refreshData').addEventListener('click', () => {
+                location.reload();
+            });
+        }
+    </script>
+</body>
+</html>
